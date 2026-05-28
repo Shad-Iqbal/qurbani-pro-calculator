@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Qurbani Pro Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-accent: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --brand: #059669;
+            --brand-dim: rgba(5, 150, 105, 0.08);
+            --external-color: #0284c7;
+            --external-dim: rgba(2, 132, 199, 0.08);
+            --border-color: #cbd5e1;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-accent: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --brand: #10b981;
+            --brand-dim: rgba(16, 185, 129, 0.1);
+            --external-color: #38bdf8;
+            --external-dim: rgba(56, 189, 248, 0.1);
+            --border-color: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            height: 100vh;
+            height: -webkit-fill-available;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 6px 10px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 2px;
+        }
+
+        h1 { font-size: 0.85rem; font-weight: 700; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        #theme-toggle {
+            font-size: 0.65rem;
+            color: var(--brand);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 700;
+            background: var(--brand-dim);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--brand);
+            cursor: pointer;
+        }
+
+        .section-label { 
+            font-size: 0.65rem; 
+            color: var(--text-muted); 
+            font-weight: 800; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+            margin-top: 3px;
+        }
+
+        /* SECTION 1: Active Parties & External Shares Configuration Grid */
+        .config-block {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .config-section {
+            background: var(--bg-surface);
+            padding: 4px 6px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .config-title { font-size: 0.6rem; color: var(--text-muted); font-weight: 700; }
+        
+        .counter-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-primary);
+            padding: 2px 4px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .counter-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .counter-btn:active { background: var(--bg-accent); }
+        .counter-val { font-weight: 800; font-size: 0.9rem; min-width: 16px; text-align: center;}
+
+        /* SECTION 2: Meat Type Selection (3x2 Grid) */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+        .tab-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 4px 2px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tab-btn.active {
+            background: var(--brand-dim);
+            border-color: var(--brand);
+            color: var(--brand);
+            box-shadow: inset 0 0 0 1px var(--brand);
+        }
+
+        .tab-indicator { font-size: 0.65rem; margin-top: 1px; color: var(--text-main); font-weight: 800; }
+
+        /* SECTION 3: Entry */
+        .weight-container {
+            background: var(--bg-surface);
+            border-radius: 6px;
+            padding: 6px;
+            margin-bottom: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .input-wrapper { position: relative; flex: 1; }
+
+        input[type="number"] {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 4px 32px 4px 8px;
+            color: var(--text-main);
+            font-size: 1.2rem;
+            font-weight: 800;
+            outline: none;
+        }
+
+        input[type="number"]:focus { border-color: var(--brand); background: var(--bg-surface); }
+        .unit-label { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 700; font-size: 0.75rem;}
+
+        .batch-btn {
+            background: var(--brand-dim);
+            border: 1px solid var(--brand);
+            color: var(--brand);
+            padding: 6px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .batch-log {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            min-height: 10px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+            font-weight: 600;
+        }
+
+        /* SECTION 4: Ratio Splits */
+        .ratio-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+        .ratio-card {
+            background: var(--bg-surface);
+            border-radius: 6px;
+            padding: 4px 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .ratio-card.highlight { border-color: var(--brand); background: var(--brand-dim); }
+        .ratio-title { font-size: 0.6rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .ratio-val { font-size: 0.95rem; font-weight: 800; color: var(--text-main); }
+
+        /* SECTION 5: Individual Collection Grid */
+        .parties-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+        .party-card {
+            background: var(--bg-surface);
+            border-radius: 6px;
+            padding: 4px 6px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+        }
+
+        .party-card.external-active { border-color: var(--external-color); background: var(--external-dim); }
+        .party-header { display: flex; justify-content: space-between; align-items: center; }
+        .party-name { font-size: 0.75rem; font-weight: 700; }
+        
+        .type-badge {
+            font-size: 0.55rem;
+            font-weight: 800;
+            padding: 1px 4px;
+            border-radius: 3px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-muted);
+        }
+
+        .party-card.external-active .type-badge { background: var(--bg-surface); color: var(--external-color); border-color: var(--external-color); }
+
+        .share-control {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            background: var(--bg-primary);
+            padding: 1px 2px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            margin-top: 2px;
+        }
+
+        .share-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-size: 0.55rem;
+            padding: 0 4px;
+            font-weight: 800;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .share-val { font-size: 0.65rem; font-weight: 800; color: var(--brand); margin: 0 2px; }
+        .party-card.external-active .share-val { color: var(--external-color); }
+        .party-footer-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 2px; }
+        .party-weight { font-size: 1rem; font-weight: 800; text-align: right; color: var(--text-main); }
+
+        /* SECTION 6: Summary Dashboards */
+        .summary-dashboard {
+            background: var(--bg-surface);
+            border-radius: 6px;
+            border: 2px solid var(--text-main);
+            padding: 6px;
+            margin-bottom: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 2px;
+        }
+
+        .summary-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .summary-label { font-size: 0.65rem; color: var(--text-muted); font-weight: 700; }
+        .summary-value { font-size: 0.8rem; font-weight: 800; color: var(--text-main); }
+        .summary-value.total-highlight { color: var(--text-main); font-size: 0.95rem; }
+
+        .party-totals-matrix {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            margin-top: 2px;
+        }
+
+        .matrix-pill {
+            background: var(--bg-primary);
+            border-radius: 4px;
+            padding: 4px 2px;
+            text-align: center;
+            font-size: 0.65rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .matrix-pill.ext { border-color: var(--external-color); background: var(--external-dim); }
+        .matrix-name { font-weight: 700; color: var(--text-muted); font-size: 0.65rem; }
+        .matrix-pill.ext .matrix-name { color: var(--external-color); }
+        
+        /* High visibility font scale increase */
+        .matrix-weight { font-weight: 900; color: var(--brand); font-size: 0.95rem; margin-top: 2px; }
+        .matrix-pill.ext .matrix-weight { color: var(--external-color); }
+
+        .action-btn {
+            background: var(--text-main);
+            color: var(--bg-surface);
+            border: none;
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            margin-top: auto;
+            cursor: pointer;
+        }
+        .action-btn:active { opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Qurbani Distribution Engine</h1>
+        <div id="theme-toggle">
+            <i data-lucide="sun" style="width:12px; height:12px;"></i> Outdoor High-Contrast
+        </div>
+    </header>
+
+    <!-- SECTION 1: Active Parties & External Shares Configuration Grid -->
+    <div class="config-block">
+        <div class="config-section">
+            <span class="config-title">Total Active Shares</span>
+            <div class="counter-controls">
+                <button class="counter-btn" id="party-desc"><i data-lucide="minus" style="width:12px; height:12px;"></i></button>
+                <span class="counter-val" id="party-count-display">6</span>
+                <button class="counter-btn" id="party-inc"><i data-lucide="plus" style="width:12px; height:12px;"></i></button>
+            </div>
+        </div>
+        <div class="config-section">
+            <span class="config-title">External Shares (3/3)</span>
+            <div class="counter-controls" style="border-color: var(--external-color);">
+                <button class="counter-btn" id="ext-desc" style="border-color: var(--external-color);"><i data-lucide="minus" style="width:12px; height:12px;"></i></button>
+                <span class="counter-val" style="color: var(--external-color);" id="ext-count-display">1</span>
+                <button class="counter-btn" id="ext-inc" style="border-color: var(--external-color);"><i data-lucide="plus" style="width:12px; height:12px;"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2: Meat Type Selection -->
+    <div class="section-label">Meat Type Selection</div>
+    <div class="category-grid" id="tabs-container">
+        <button class="tab-btn active" data-cat="meat">Meat<span class="tab-indicator" id="ind-meat">0 kg</span></button>
+        <button class="tab-btn" data-cat="bones">Bones<span class="tab-indicator" id="ind-bones">0 kg</span></button>
+        <button class="tab-btn" data-cat="fat">Fat<span class="tab-indicator" id="ind-fat">0 kg</span></button>
+        <button class="tab-btn" data-cat="liver">Liver<span class="tab-indicator" id="ind-liver">0 kg</span></button>
+        <button class="tab-btn" data-cat="noli">Noli<span class="tab-indicator" id="ind-noli">0 kg</span></button>
+        <button class="tab-btn" data-cat="other">Other<span class="tab-indicator" id="ind-other">0 kg</span></button>
+    </div>
+
+    <!-- SECTION 3: Entry -->
+    <div class="section-label">Entry (Active Category)</div>
+    <div class="weight-container">
+        <div class="input-row">
+            <div class="input-wrapper">
+                <input type="number" id="total-weight" inputmode="decimal" placeholder="0.00" autofocus step="any">
+                <span class="unit-label">KG</span>
+            </div>
+            <button class="batch-btn" id="add-batch-btn"><i data-lucide="plus" style="width:14px; height:14px;"></i></button>
+        </div>
+        <div class="batch-log" id="batch-log-text"></div>
+    </div>
+
+    <!-- SECTION 4: Local Share Split -->
+    <div class="section-label">Local Share Split</div>
+    <div class="ratio-panel">
+        <div class="ratio-card">
+            <div class="ratio-title">Immediate Local (1/3)</div>
+            <div class="ratio-val" id="macro-charity">0.00</div>
+        </div>
+        <div class="ratio-card highlight">
+            <div class="ratio-title">To Collect Local (2/3)</div>
+            <div class="ratio-val" id="macro-parties">0.00</div>
+        </div>
+    </div>
+
+    <!-- SECTION 5: Individual Collection -->
+    <div class="section-label">Active Category Individual Takeaway</div>
+    <div class="parties-grid" id="parties-grid-container"></div>
+
+    <!-- SECTION 6: Total Collective Meat Weights Dashboard -->
+    <div class="section-label">Grand Totals (All Types Combined)</div>
+    <div class="summary-dashboard">
+        <div class="summary-row">
+            <span class="summary-label">Total Weight (All Items):</span>
+            <span class="summary-value total-highlight" id="grand-total-weight">0.00 KG</span>
+        </div>
+        <div class="summary-row" style="border-bottom: none; padding-bottom: 0;">
+            <span class="summary-label">Grand Total Local Immediate (1/3 Charity):</span>
+            <span class="summary-value" id="grand-total-charity">0.00 KG</span>
+        </div>
+        
+        <div class="section-label" style="margin-top: 4px; margin-bottom: 0; color: var(--text-main); border-top: 1px dashed var(--border-color); padding-top: 4px;">Each Party To Collect (Consolidated Final)</div>
+        <div class="party-totals-matrix" id="party-matrix-container"></div>
+    </div>
+
+    <!-- Export Action -->
+    <button class="action-btn" id="share-btn">
+        <i data-lucide="copy" style="width:12px; height:12px;"></i> Copy Complete Summary
+    </button>
+
+    <script>
+        lucide.createIcons();
+
+        let state = {
+            activeCategory: 'meat',
+            partyCount: 6, 
+            externalCount: 1,
+            data: {
+                meat: { total: 0, batches: [] },
+                bones: { total: 0, batches: [] },
+                fat: { total: 0, batches: [] },
+                liver: { total: 0, batches: [] },
+                noli: { total: 0, batches: [] },
+                other: { total: 0, batches: [] }
+            },
+            parties: [
+                { id: 1, name: 'Party A', shares: 1 },
+                { id: 2, name: 'Party B', shares: 1 },
+                { id: 3, name: 'Party C', shares: 1 },
+                { id: 4, name: 'Party D', shares: 1 },
+                { id: 5, name: 'Party E', shares: 1 },
+                { id: 6, name: 'Party F', shares: 1 }
+            ]
+        };
+
+        const totalWeightInput = document.getElementById('total-weight');
+        const addBatchBtn = document.getElementById('add-batch-btn');
+        const batchLogText = document.getElementById('batch-log-text');
+        const macroCharity = document.getElementById('macro-charity');
+        const macroParties = document.getElementById('macro-parties');
+        
+        const partyCountDisplay = document.getElementById('party-count-display');
+        const extCountDisplay = document.getElementById('ext-count-display');
+        const partiesGridContainer = document.getElementById('parties-grid-container');
+        
+        const grandTotalWeight = document.getElementById('grand-total-weight');
+        const grandTotalCharity = document.getElementById('grand-total-charity');
+        const partyMatrixContainer = document.getElementById('party-matrix-container');
+        const shareBtn = document.getElementById('share-btn');
+        const themeToggle = document.getElementById('theme-toggle');
+
+        // Light/Dark High-Contrast Theme Switcher Logic Engine
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                document.body.removeAttribute('data-theme');
+                themeToggle.innerHTML = `<i data-lucide="sun" style="width:12px; height:12px;"></i> Outdoor High-Contrast`;
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+                themeToggle.innerHTML = `<i data-lucide="moon" style="width:12px; height:12px;"></i> Outdoor High-Contrast`;
+            }
+            lucide.createIcons();
+        });
+
+        function assignPartyTypes() {
+            const splitIndex = state.partyCount - state.externalCount;
+            state.parties.forEach((party, index) => {
+                if (index < state.partyCount) {
+                    party.type = (index >= splitIndex) ? 'external' : 'local';
+                }
+            });
+        }
+
+        function computeLiveMetrics() {
+            const activeParties = state.parties.slice(0, state.partyCount);
+            const totalShares = activeParties.reduce((acc, p) => acc + p.shares, 0);
+
+            const catTotal = state.data[state.activeCategory].total;
+            const weightPerShare = totalShares > 0 ? catTotal / totalShares : 0;
+
+            let localCategoryPool = 0;
+            activeParties.forEach(p => {
+                const card = document.getElementById(`party-card-${p.id}`);
+                const partyAlloc = weightPerShare * p.shares;
+                
+                let dynamicTakeaway = 0;
+                if (p.type === 'external') {
+                    dynamicTakeaway = partyAlloc; 
+                } else {
+                    dynamicTakeaway = (partyAlloc * 2) / 3; 
+                    localCategoryPool += partyAlloc;
+                }
+
+                if (card) {
+                    card.querySelector('.party-weight').textContent = `${dynamicTakeaway.toFixed(2)} KG`;
+                }
+            });
+
+            macroCharity.textContent = ((localCategoryPool) / 3).toFixed(2);
+            macroParties.textContent = ((localCategoryPool * 2) / 3).toFixed(2);
+
+            Object.keys(state.data).forEach(cat => {
+                document.getElementById(`ind-${cat}`).textContent = `${state.data[cat].total.toFixed(1)} kg`;
+            });
+
+            let grandTotal = 0;
+            Object.keys(state.data).forEach(cat => grandTotal += state.data[cat].total);
+            grandTotalWeight.textContent = `${grandTotal.toFixed(2)} KG`;
+
+            const grandWeightPerShare = totalShares > 0 ? grandTotal / totalShares : 0;
+            let grandLocalPool = 0;
+            partyMatrixContainer.innerHTML = '';
+
+            activeParties.forEach(p => {
+                const totalPartyWeight = grandWeightPerShare * p.shares;
+                let finalTakeaway = 0;
+
+                if (p.type === 'external') {
+                    finalTakeaway = totalPartyWeight;
+                } else {
+                    finalTakeaway = (totalPartyWeight * 2) / 3;
+                    grandLocalPool += totalPartyWeight;
+                }
+
+                const pill = document.createElement('div');
+                pill.className = `matrix-pill ${p.type === 'external' ? 'ext' : ''}`;
+                pill.innerHTML = `
+                    <div class="matrix-name">${p.name} (${p.type === 'external' ? '3/3' : '2/3'})</div>
+                    <div class="matrix-weight">${finalTakeaway.toFixed(2)} kg</div>
+                `;
+                partyMatrixContainer.appendChild(pill);
+            });
+
+            grandTotalCharity.textContent = `${(grandLocalPool / 3).toFixed(2)} KG`;
+        }
+
+        function renderPartiesGrid() {
+            assignPartyTypes();
+            partiesGridContainer.innerHTML = '';
+            const activeParties = state.parties.slice(0, state.partyCount);
+
+            activeParties.forEach(party => {
+                const card = document.createElement('div');
+                card.className = `party-card ${party.type === 'external' ? 'external-active' : ''}`;
+                card.id = `party-card-${party.id}`;
+                card.innerHTML = `
+                    <div class="party-header">
+                        <span class="party-name">${party.name}</span>
+                        <span class="type-badge">${party.type.toUpperCase()}</span>
+                    </div>
+                    <div class="party-footer-row">
+                        <div class="share-control">
+                            <button class="share-btn dec" data-id="${party.id}">-</button>
+                            <span class="share-val">${party.shares} B</span>
+                            <button class="share-btn inc" data-id="${party.id}">+</button>
+                        </div>
+                        <div class="party-weight">0.00 KG</div>
+                    </div>
+                `;
+                partiesGridContainer.appendChild(card);
+            });
+
+            document.querySelectorAll('.share-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.target.getAttribute('data-id'));
+                    const party = state.parties.find(p => p.id === id);
+                    if (e.target.classList.contains('inc') && party.shares < 7) party.shares++;
+                    if (e.target.classList.contains('dec') && party.shares > 1) party.shares--;
+                    e.target.parentElement.querySelector('.share-val').textContent = `${party.shares} B`;
+                    computeLiveMetrics();
+                });
+            });
+
+            computeLiveMetrics();
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+                const targetTab = e.target.closest('.tab-btn');
+                targetTab.classList.add('active');
+                
+                state.activeCategory = targetTab.getAttribute('data-cat');
+                const context = state.data[state.activeCategory];
+                totalWeightInput.value = context.total > 0 ? context.total : '';
+                updateBatchLogDisplay();
+                computeLiveMetrics();
+                totalWeightInput.focus();
+            });
+        });
+
+        totalWeightInput.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value) || 0;
+            state.data[state.activeCategory].total = val;
+            computeLiveMetrics();
+        });
+
+        addBatchBtn.addEventListener('click', () => {
+            const currentVal = parseFloat(totalWeightInput.value) || 0;
+            const context = state.data[state.activeCategory];
+            
+            if (currentVal > 0) {
+                const currentSum = context.batches.reduce((a,b)=>a+b, 0);
+                if (Math.abs(currentSum - currentVal) > 0.01) {
+                    context.batches = [];
+                }
+
+                context.batches.push(currentVal);
+                const newSum = context.batches.reduce((a, b) => a + b, 0);
+                context.total = newSum;
+                totalWeightInput.value = newSum;
+                
+                updateBatchLogDisplay();
+                computeLiveMetrics();
+                totalWeightInput.focus();
+            }
+        });
+
+        function updateBatchLogDisplay() {
+            const context = state.data[state.activeCategory];
+            if (context.batches.length > 0) {
+                batchLogText.textContent = `List: ${context.batches.join(' + ')} = ${context.total.toFixed(2)} KG`;
+            } else {
+                batchLogText.textContent = ''; 
+            }
+        }
+
+        batchLogText.addEventListener('click', () => {
+            state.data[state.activeCategory] = { total: 0, batches: [] };
+            totalWeightInput.value = '';
+            updateBatchLogDisplay();
+            computeLiveMetrics();
+        });
+
+        document.getElementById('party-desc').addEventListener('click', () => {
+            if (state.partyCount > 1) { 
+                state.partyCount--; 
+                if(state.externalCount > state.partyCount) {
+                    state.externalCount = state.partyCount;
+                    extCountDisplay.textContent = state.externalCount;
+                }
+                partyCountDisplay.textContent = state.partyCount; 
+                renderPartiesGrid(); 
+            }
+        });
+        document.getElementById('party-inc').addEventListener('click', () => {
+            if (state.partyCount < 6) { 
+                state.partyCount++; 
+                partyCountDisplay.textContent = state.partyCount; 
+                renderPartiesGrid(); 
+            }
+        });
+
+        document.getElementById('ext-desc').addEventListener('click', () => {
+            if (state.externalCount > 0) { 
+                state.externalCount--; 
+                extCountDisplay.textContent = state.externalCount; 
+                renderPartiesGrid(); 
+            }
+        });
+        document.getElementById('ext-inc').addEventListener('click', () => {
+            if (state.externalCount < state.partyCount) { 
+                state.externalCount++; 
+                extCountDisplay.textContent = state.externalCount; 
+                renderPartiesGrid(); 
+            }
+        });
+
+        shareBtn.addEventListener('click', () => {
+            let log = `*QURBANI DISTRIBUTION FINAL REPORT*\n\n`;
+            const activeParties = state.parties.slice(0, state.partyCount);
+            const totalShares = activeParties.reduce((acc, p) => acc + p.shares, 0);
+
+            let grandWeight = 0;
+            Object.keys(state.data).forEach(cat => {
+                const total = state.data[cat].total;
+                grandWeight += total;
+                if (total === 0) return;
+                log += `• ${cat.toUpperCase()}: ${total.toFixed(2)} KG\n`;
+            });
+
+            log += `\n=========================\n`;
+            log += `*FINAL INDIVIDUAL TAKEAWAY SUMMARY*\n`;
+            log += `=========================\n`;
+            log += `• Combined Overall Weight: ${grandWeight.toFixed(2)} KG\n`;
+            
+            let sharedLocalPool = 0;
+            activeParties.forEach(p => {
+                const totalPartyWeight = totalShares > 0 ? (grandWeight / totalShares) * p.shares : 0;
+                let finalTakeaway = 0;
+
+                if (p.type === 'external') {
+                    finalTakeaway = totalPartyWeight;
+                    log += `• ${p.name} (EXTERNAL - Full 3/3): ${finalTakeaway.toFixed(2)} KG\n`;
+                } else {
+                    finalTakeaway = (totalPartyWeight * 2) / 3;
+                    sharedLocalPool += totalPartyWeight;
+                    log += `• ${p.name} (LOCAL - Shared 2/3): ${finalTakeaway.toFixed(2)} KG\n`;
+                }
+            });
+
+            log += `\n• Grand Total Local Immediate (1/3 Charity): ${(sharedLocalPool / 3).toFixed(2)} KG\n`;
+
+            navigator.clipboard.writeText(log);
+            const originalHTML = shareBtn.innerHTML;
+            shareBtn.innerHTML = `<i data-lucide="check" style="width:12px; height:12px;"></i> Copied Summary Metrics!`;
+            lucide.createIcons();
+            setTimeout(() => { shareBtn.innerHTML = originalHTML; lucide.createIcons(); }, 2000);
+        });
+
+        renderPartiesGrid();
+    </script>
+</body>
+</html>
